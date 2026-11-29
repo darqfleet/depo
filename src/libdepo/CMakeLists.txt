@@ -20,19 +20,18 @@ target_sources(depocore_obj
         FILES include/depo.h
 
 )
-#find_package(mongocxx 4.0 REQUIRED)
-#find_package(bsoncxx 4.0 REQUIRED)
-#target_link_libraries(depocore_obj PRIVATE
-#        nlohmann_json::nlohmann_json
-#        mongo::bsoncxx_shared
-#        mongo::mongocxx_shared
-#)
+find_package(mongocxx 4.0 REQUIRED)
+find_package(bsoncxx 4.0 REQUIRED)
+target_link_libraries(depocore_obj PRIVATE
+        mongo::bsoncxx_shared
+        mongo::mongocxx_shared
+)
 
 add_library(depocore SHARED)
 target_link_libraries(depocore
         depocore_obj
-#        mongo::bsoncxx_shared
-#        mongo::mongocxx_shared
+        mongo::bsoncxx_shared
+        mongo::mongocxx_shared
 )
 
 add_library(depocore_static STATIC)
