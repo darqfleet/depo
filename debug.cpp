@@ -5,6 +5,7 @@
 #include <thread>
 #include <random>
 #include <stack>
+#include "timer.h"
 #include <fstream>
 // std::string timestamp(const std::string& format) {
 //     std::chrono::time_point<std::chrono::system_clock> now{std::chrono::system_clock::now()};
@@ -27,6 +28,8 @@ auto randomTime() {
 int main(int argc, char **argv) {
     using namespace depo::core;
     using namespace depo::util;
+    Timer t;
+    t.start();
 
 
     Logger& logger{Logger::get()};
@@ -75,6 +78,9 @@ int main(int argc, char **argv) {
     t4.join();
     t5.join();
     t6.join();
+    t.stop();
+    std::cout << "all workd done: " << t.elapsed();
+
 
 
     return 0;

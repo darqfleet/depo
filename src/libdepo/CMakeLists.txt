@@ -4,6 +4,7 @@ add_library(depocore_obj OBJECT
         string_resolver.cpp
         env.cpp
         util.cpp
+        timer.cpp
 )
 target_include_directories(depocore_obj PUBLIC include)
 #target_include_directories(depocore_obj INTERFACE
