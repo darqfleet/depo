@@ -74,16 +74,17 @@ namespace depo::util {
             switch (level)
             {
             case LogLevel::DEBUG:
-                return 96;
+                return 90;
             case LogLevel::INFO:
-                return 95;
+                return 97;
             case LogLevel::MESSAGE:
                 return 94;
             case LogLevel::WARNING:
                 return 93;
             case LogLevel::ERROR:
-            case LogLevel::CRITICAL:
                 return 91;
+            case LogLevel::CRITICAL:
+                return 101;
             case LogLevel::SYSMSG:
                 return 92;
             default:
