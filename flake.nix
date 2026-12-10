@@ -22,7 +22,6 @@
         #nativeBuildInputs
           pkgs.git
           pkgs.which
-#          pkgs.gcc-unwrapped
           pkgs.gcc
           pkgs.cmake
           pkgs.ninja
@@ -33,8 +32,7 @@
           pkgs.valgrind
           pkgs.lcov
           pkgs.gcovr
-#          pkgs.glibc.dev
-#          pkgs.glibc
+          pkgs.gcov2lcov
 
         #buildInputs
           target-houdini.unwrapped
@@ -44,6 +42,10 @@
           pkgs.openssl.dev
           pkgs.cyrus_sasl
           pkgs.cyrus_sasl.dev
+
+          #devtutils
+          pkgs.jetbrains.clion
+          pkgs.mongodb-compass
         ]; }
       );
 
