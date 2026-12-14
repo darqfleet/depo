@@ -41,7 +41,8 @@ namespace depo::util {
             if (logLevel > LogLevel::WARNING && logLevel < LogLevel::SYSMSG)
             {
                 std::cerr << "\033[" << style << "m" << message << "\033[0m\n";
-            }else
+            }
+            else
             {
                 std::cout << "\033[" << style << "m" << message << "\033[0m\n";
             }

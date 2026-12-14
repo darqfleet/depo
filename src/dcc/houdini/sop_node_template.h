@@ -1,7 +1,6 @@
 #pragma once
 #include "SOP/SOP_Node.h"
 
-
 namespace depo::hou {
     OP_Operator* crateSopNodeTemplate();
     class SOP_Node_Template : SOP_Node {
