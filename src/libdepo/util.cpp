@@ -1,4 +1,5 @@
 #include "util.h"
+#include "env.h"
 #include <regex>
 
 bool depo::util::isRegexMatch(std::string_view candidate, const char* regex) {
@@ -31,4 +32,12 @@ std::string depo::util::percentEncodeReservedAscii(std::string_view value) {
         }
     }
     return str;
+}
+
+std::string depo::util::getEnvOrDefault(std::string_view variable, std::string_view defValue) {
+    if (std::string var{depo::core::Env::get(variable)}; !var.empty())
+    {
+        return var;
+    }
+    return std::string{defValue};
 }

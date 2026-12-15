@@ -1,9 +1,8 @@
 #pragma once
+#include "depo.h"
 #include <mongocxx/client.hpp>
 #include <mongocxx/uri.hpp>
 #include <mutex>
-#include <string>
-
 #include "bsoncxx/builder/basic/array.hpp"
 #include "bsoncxx/builder/basic/document.hpp"
 #include "mongocxx/instance.hpp"
@@ -15,26 +14,45 @@ using bsoncxx::builder::basic::make_document;
 namespace depo::db {
     class MongoInstance {
     public:
-        static MongoInstance* get() {
-            std::call_once(m_flag, initMongoInstance);
-            return m_MongoInstance;
-        };
+        static MongoInstance* get();
         MongoInstance(const MongoInstance&) = delete;
         MongoInstance& operator=(const MongoInstance&) = delete;
-
     private:
         MongoInstance() = default;
         ~MongoInstance() = default;
-
-        static void initMongoInstance() { m_MongoInstance = new MongoInstance(); }
+        static void initMongoInstance();
         static MongoInstance* m_MongoInstance;
         static std::once_flag m_flag;
         static mongocxx::instance m_instance;
     };
 
-    MongoInstance* MongoInstance::m_MongoInstance = nullptr;
-    std::once_flag MongoInstance::m_flag;
-    mongocxx::instance MongoInstance::m_instance;
+    class Connection : public BaseLoggable {
+    public:
+        explicit Connection(
+            std::string_view user="",
+            std::string_view passwd="",
+            std::string_view host="",
+            std::string_view port="",
+            std::string_view options="");
+
+
+        void resolve(std::string& field, std::string_view var, std::string_view defValue) const;
+        [[nodiscard]] mongocxx::database db(const std::string& db) const;
+
+        ~Connection() override;
+
+    private:
+        [[nodiscard]] std::string collectURI (bool hidePasswd=false) const;
+        std::string m_user;
+        std::string m_passwd;
+        std::string m_host;
+        std::string m_port;
+        std::string m_options;
+        MongoInstance* m_instance;
+        mongocxx::client m_client;
+    };
+
+
 
     //
     // class Connection {

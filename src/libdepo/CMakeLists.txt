@@ -1,10 +1,13 @@
 add_library(depocore_obj OBJECT
+        depo.cpp
         path.cpp
         trim_string.cpp
         string_resolver.cpp
         env.cpp
         util.cpp
         timer.cpp
+        mongodb.cpp
+
 )
 target_include_directories(depocore_obj PUBLIC include)
 #target_include_directories(depocore_obj INTERFACE
@@ -37,6 +40,9 @@ target_link_libraries(depocore
 
 add_library(depocore_static STATIC)
 target_link_libraries(depocore_static depocore_obj)
+
+add_subdirectory(debug)
+
 
 
 CoveragePrepare(depocore_obj)
