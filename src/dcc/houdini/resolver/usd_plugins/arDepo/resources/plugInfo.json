@@ -1,0 +1,25 @@
+{
+    "Plugins": [
+        {
+            "Info": {
+                "Types": {
+                    "USD_DepoArResolver": {
+                        "bases": [
+                            "ArResolver"
+                        ],
+			"uriSchemes": [
+			    "depo"
+			],
+                        "displayName": "Temp File Asset Resolver",
+			"implementsContexts" : true
+                    }
+                }
+            },
+            "LibraryPath": "../../usd/USD_DepoArResolver.so",
+            "Name": "arDepo",
+            "ResourcePath": "resources",
+            "Root": "..",
+            "Type": "library"
+        }
+    ]
+}
