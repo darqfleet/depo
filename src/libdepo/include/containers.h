@@ -4,11 +4,7 @@
 #include <string>
 #include "path.h"
 namespace depo::core {
-    class Version {
-    public:
-        friend bsoncxx::document::value to_bson(const Version& version);
-
-    private:
+    struct Version {
         std::string m_name;
         std::string m_description;
         std::string m_owner;
@@ -17,7 +13,7 @@ namespace depo::core {
         std::chrono::time_point<std::chrono::system_clock> m_date;
     };
 
-    bsoncxx::document::value to_bson(const Version& version) {
+    inline bsoncxx::document::value to_bson(const Version& version) {
         bsoncxx::builder::basic::document doc;
         doc.append(bsoncxx::builder::basic::kvp("name", version.m_name));
         doc.append(bsoncxx::builder::basic::kvp("description", version.m_description));
@@ -25,6 +21,7 @@ namespace depo::core {
         doc.append(bsoncxx::builder::basic::kvp("out", version.m_out.unexpandedString()));
         doc.append(bsoncxx::builder::basic::kvp("preview", version.m_out.unexpandedString()));
         doc.append(bsoncxx::builder::basic::kvp("date", bsoncxx::types::b_date{version.m_date}));
+        return doc.extract();
     }
     struct VersionTimeComparator;
     struct VersionNameComparator;
