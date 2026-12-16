@@ -7,6 +7,7 @@ add_library(depocore_obj OBJECT
         util.cpp
         timer.cpp
         mongodb.cpp
+        containers.cpp
 
 )
 target_include_directories(depocore_obj PUBLIC include)
