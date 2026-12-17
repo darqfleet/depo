@@ -7,7 +7,7 @@ add_library(depocore_obj OBJECT
         util.cpp
         timer.cpp
         mongodb.cpp
-        containers.cpp
+        version.cpp
 
 )
 target_include_directories(depocore_obj PUBLIC include)
@@ -32,7 +32,8 @@ target_link_libraries(depocore_obj PRIVATE
         mongo::mongocxx_shared
 )
 
-add_library(depocore SHARED)
+add_library(depocore SHARED
+        include/version.h)
 target_link_libraries(depocore
         depocore_obj
         mongo::bsoncxx_shared
