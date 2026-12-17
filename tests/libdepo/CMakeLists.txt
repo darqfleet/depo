@@ -6,7 +6,11 @@ add_executable(depocore_tests
         utils_tests.cpp
         string_resolver_tests.cpp
         logger_tests.cpp
+        containers.cpp
 
 )
-target_link_libraries(depocore_tests PUBLIC depocore_static)
+
+find_package(mongocxx 4.0 REQUIRED)
+find_package(bsoncxx 4.0 REQUIRED)
+target_link_libraries(depocore_tests PUBLIC depocore_static mongo::mongocxx_shared mongo::bsoncxx_shared)
 AddGTest(depocore_tests)
