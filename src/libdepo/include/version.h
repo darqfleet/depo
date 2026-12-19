@@ -1,17 +1,64 @@
 #pragma once
-#include <set>
 #include <bsoncxx/builder/basic/document.hpp>
 #include <chrono>
+#include <iostream>
 #include <ranges>
+#include <set>
 #include <string>
 #include "path.h"
 #include "util.h"
-#include <iostream>
 
 
 namespace depo::core {
+    class VersionCounter {
+    public:
+        constexpr explicit VersionCounter(const int val = 1, const int dig = 3) noexcept :
+            m_count{val}, m_digits{dig} {}
+
+        explicit VersionCounter(std::string_view version) {
+            if (depo::util::isRegexMatch(version, m_rgx))
+            {
+                const std::string_view digits{version.substr(1)};
+                m_digits = digits.size();
+
+                int value = 0;
+                const auto [ptr, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), value);
+
+                if (ec == std::errc{} && ptr == digits.data() + digits.size())
+                {
+                    m_count = (value == 0) ? 1 : value;
+                    return;
+                }
+            }
+            m_count = 1;
+            m_digits = 3;
+        }
+        bool operator==(const VersionCounter& rhs) const noexcept { return m_count == rhs.m_count; }
+        bool operator>(const VersionCounter& rhs) const noexcept { return m_count > rhs.m_count; }
+        bool operator<(const VersionCounter& rhs) const noexcept { return m_count < rhs.m_count; }
+        constexpr void next() noexcept { ++m_count; }
+        VersionCounter& operator++(int) noexcept {
+            m_count++;
+            return *this;
+        }
+        void setVersion(const int value) noexcept { m_count = value; }
+
+        void setDigits(const int value) noexcept { m_digits = value; }
+        [[nodiscard]] int digits() const noexcept { return m_digits; }
+        [[nodiscard]] int count() const noexcept { return m_count; }
+        [[nodiscard]] std::string str() const { return std::format("v{:0{}d}", m_count, m_digits); }
+
+    private:
+        int m_count;
+        int m_digits;
+        static std::regex m_rgx;
+    };
+
+    std::regex VersionCounter::m_rgx{R"(^v\d+$)"};
+
+
     struct Version {
-        std::string m_name;
+        VersionCounter m_vc;
         std::string m_description;
         std::string m_owner;
         Path m_out;
@@ -20,10 +67,9 @@ namespace depo::core {
     };
 
 
-
     inline std::string toString(const Version& ver) {
         std::stringstream out;
-        out << "name: " << ver.m_name << "\n";
+        out << "version: " << ver.m_vc.count();
         out << "description: " << ver.m_description << "\n";
         out << "created: " << std::format("{:%F %H:%M}", ver.m_date) << "\n";
         out << "out: " << ver.m_out.unexpandedString() << "\n";
@@ -43,28 +89,26 @@ namespace depo::core {
             {
                 return l.m_date > r.m_date;
             }
-            return l.m_name < r.m_name;
+            return l.m_vc < r.m_vc;
         }
     };
     struct VersionNameComparator {
         bool operator()(const Version& l, const Version& r) const {
-            if (l.m_name != r.m_name)
+            if (l.m_vc != r.m_vc)
             {
-                return l.m_name > r.m_name;
+                return l.m_vc > r.m_vc;
             }
             return l.m_date > r.m_date;
         }
     };
 
-    template<typename Comparator = VersionTimeComparator>
+    template <typename Comparator = VersionTimeComparator>
     class VersionStore {
     public:
-        void push(Version ver) {
-            m_store.insert(std::move(ver));
-        }
-        [[nodiscard]] std::optional<Version> get(std::string_view name) const {
-        auto res{std::ranges::find_if(m_store.begin(), m_store.end(),
-            [&name](const Version& ver){return ver.m_name==name;})};
+        void push(Version ver) { m_store.insert(std::move(ver)); }
+        [[nodiscard]] std::optional<Version> get(int count) const {
+            auto res{std::ranges::find_if(m_store.begin(), m_store.end(),
+                                          [&count](const Version& ver) { return ver.m_vc.count() == count; })};
             if (res == m_store.end())
             {
                 return std::nullopt;
@@ -79,10 +123,9 @@ namespace depo::core {
             }
             return *m_store.begin();
         }
-        [[nodiscard]] std::string toString()
-        {
+        [[nodiscard]] std::string toString() {
             std::stringstream out;
-            for (const Version& v: m_store)
+            for (const Version& v : m_store)
             {
 
                 out << v << "\n";
@@ -95,7 +138,7 @@ namespace depo::core {
 
     inline bsoncxx::document::value toBson(const Version& version) {
         bsoncxx::builder::basic::document doc;
-        doc.append(bsoncxx::builder::basic::kvp("name", version.m_name));
+        doc.append(bsoncxx::builder::basic::kvp("version", bsoncxx::types::b_int32(version.m_vc.count())));
         doc.append(bsoncxx::builder::basic::kvp("description", version.m_description));
         doc.append(bsoncxx::builder::basic::kvp("owner", version.m_owner));
         doc.append(bsoncxx::builder::basic::kvp("out", version.m_out.unexpandedString()));
@@ -107,7 +150,7 @@ namespace depo::core {
 
     inline Version toVersion(const bsoncxx::document::value& value) {
         Version ver;
-        ver.m_name = value["name"].get_string().value;
+        ver.m_vc = VersionCounter{value["version"].get_int32()};
         ver.m_description = value["description"].get_string().value;
         ver.m_owner = value["owner"].get_string().value;
         ver.m_out = Path{value["out"].get_string().value};
@@ -116,64 +159,4 @@ namespace depo::core {
         return ver;
     }
 
-    class VersionCounter
-    {
-    public:
-        constexpr explicit VersionCounter(
-            const unsigned int val=1,
-            const unsigned int dig=3
-            ) noexcept: m_count{val}, m_digits{dig}{}
-
-        explicit VersionCounter(std::string_view version)
-        {
-            if (depo::util::isRegexMatch(version, m_rgx))
-            {
-                const std::string_view digits{version.substr(1)};
-                m_digits = digits.size();
-
-                int value = 0;
-                const auto [ptr, ec] = std::from_chars(digits.data(), digits.data() + digits.size(), value);
-
-                if (ec == std::errc{} && ptr == digits.data() + digits.size())
-                {
-                    m_count = (value == 0) ? 1 : value;
-                    return;
-                }
-
-            }
-            m_count = 1;
-            m_digits = 3;
-        }
-
-        constexpr void next() noexcept
-        {
-            ++m_count;
-        }
-        VersionCounter& operator++(int) noexcept
-        {
-            m_count++;
-            return *this;
-        }
-        void setVersion(const unsigned int value) noexcept
-        {
-            m_count = value;
-        }
-
-        void setDigits(const unsigned int value) noexcept
-        {
-            m_digits = value;
-        }
-
-        [[nodiscard]] std::string str() const
-        {
-            return std::format("v{:0{}d}",  m_count, m_digits);
-        }
-
-    private:
-        unsigned int m_count;
-        unsigned int m_digits;
-        static std::regex m_rgx;
-    };
-
-    std::regex VersionCounter::m_rgx{R"(^v\d+$)"};
 } // namespace depo::core

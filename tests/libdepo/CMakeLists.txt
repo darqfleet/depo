@@ -6,6 +6,7 @@ add_executable(depocore_tests
         utils_tests.cpp
         string_resolver_tests.cpp
         logger_tests.cpp
+        version.cpp
 )
 
 find_package(mongocxx 4.0 REQUIRED)
