@@ -1,10 +1,10 @@
 #pragma once
-#include "depo.h"
 #include <mongocxx/client.hpp>
 #include <mongocxx/uri.hpp>
 #include <mutex>
 #include "bsoncxx/builder/basic/array.hpp"
 #include "bsoncxx/builder/basic/document.hpp"
+#include "depo.h"
 #include "mongocxx/instance.hpp"
 using bsoncxx::builder::basic::kvp;
 using bsoncxx::builder::basic::make_array;
@@ -17,6 +17,7 @@ namespace depo::db {
         static MongoInstance* get();
         MongoInstance(const MongoInstance&) = delete;
         MongoInstance& operator=(const MongoInstance&) = delete;
+
     private:
         MongoInstance() = default;
         ~MongoInstance() = default;
@@ -28,12 +29,8 @@ namespace depo::db {
 
     class Connection : public BaseLoggable {
     public:
-        explicit Connection(
-            std::string_view user="",
-            std::string_view passwd="",
-            std::string_view host="",
-            std::string_view port="",
-            std::string_view options="");
+        explicit Connection(std::string_view user = "", std::string_view passwd = "", std::string_view host = "",
+                            std::string_view port = "", std::string_view options = "");
 
 
         void resolve(std::string& field, std::string_view var, std::string_view defValue) const;
@@ -42,7 +39,7 @@ namespace depo::db {
         ~Connection() override;
 
     private:
-        [[nodiscard]] std::string collectURI (bool hidePasswd=false) const;
+        [[nodiscard]] std::string collectURI(bool hidePasswd = false) const;
         std::string m_user;
         std::string m_passwd;
         std::string m_host;
@@ -51,7 +48,6 @@ namespace depo::db {
         MongoInstance* m_instance;
         mongocxx::client m_client;
     };
-
 
 
     //

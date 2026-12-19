@@ -1,6 +1,6 @@
 #include "util.h"
-#include "env.h"
 #include <regex>
+#include "env.h"
 
 bool depo::util::isRegexMatch(std::string_view candidate, const char* regex) {
     return std::regex_match(candidate.cbegin(), candidate.cend(), std::regex{regex});
