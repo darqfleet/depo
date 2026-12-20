@@ -7,9 +7,9 @@
 
 using namespace depo::core;
 
-std::string_view Env::get(const std::string_view variable) {
+std::string Env::get(const std::string_view variable) {
     const char* var{getenv(std::string{variable}.c_str())};
-    std::string_view value;
+    std::string value;
     if (var != nullptr)
     {
         value = var;
