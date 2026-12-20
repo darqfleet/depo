@@ -1,8 +1,18 @@
 #include <gtest/gtest.h>
 #include "version.h"
+TEST(VersionCounter, greaterOrLess)
+{
+    depo::core::VersionToken vc{3};
+    depo::core::VersionToken vc2{2};
+    EXPECT_GT(vc, vc2);
+    vc.setVersion(1);
+    EXPECT_LT(vc, vc2);
+}
+
+
 TEST(VersionCounter, formatting)
 {
-    depo::core::VersionCounter vc{"v008"};
+    depo::core::VersionToken vc{"v008"};
     vc.setDigits(5);
     ASSERT_EQ(vc.str(), "v00008");
     vc.setDigits(1);
@@ -17,7 +27,7 @@ TEST(VersionCounter, formatting)
 
 TEST(VersionCounter, next)
 {
-    depo::core::VersionCounter vc{"v076"};
+    depo::core::VersionToken vc{"v076"};
     vc.next();
     ASSERT_EQ(vc.str(), "v077");
     ASSERT_EQ(vc.digits(), 3);
@@ -29,28 +39,28 @@ TEST(VersionCounter, next)
 }
 TEST(VersionCounter, fromStringCtor)
 {
-    depo::core::VersionCounter vc{"v076"};
+    depo::core::VersionToken vc{"v076"};
     ASSERT_EQ(vc.str(), "v076");
     ASSERT_EQ(vc.digits(), 3);
     ASSERT_EQ(vc.count(), 76);
 }
 TEST(VersionCounter, versionDigitCtor)
 {
-    depo::core::VersionCounter vc{13, 4};
+    depo::core::VersionToken vc{13, 4};
     ASSERT_EQ(vc.str(), "v0013");
     ASSERT_EQ(vc.digits(), 4);
     ASSERT_EQ(vc.count(), 13);
 }
 TEST(VersionCounter, versionCtor)
 {
-    depo::core::VersionCounter vc{120};
+    depo::core::VersionToken vc{120};
     ASSERT_EQ(vc.str(), "v120");
     ASSERT_EQ(vc.digits(), 3);
     ASSERT_EQ(vc.count(), 120);
 }
 TEST(VersionCounter, defaultCtor)
 {
-    depo::core::VersionCounter vc;
+    depo::core::VersionToken vc;
     ASSERT_EQ(vc.str(), "v001");
     ASSERT_EQ(vc.digits(), 3);
     ASSERT_EQ(vc.count(), 1);
