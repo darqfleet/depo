@@ -1,66 +1,95 @@
-#include <chrono>
-#include <iostream>
-#include <bits/this_thread_sleep.h>
+// #include <chrono>
+// #include <iostream>
+// #include <bits/this_thread_sleep.h>
 
-#include "depo.h"
+// #include "depo.h"
 #include "mongodb.h"
 #include "version.h"
+#include <initializer_list>
+#include <ranges>
 #include "entity.h"
-#include <bsoncxx/oid.hpp>
+#include <bsoncxx/json.hpp>
 using namespace depo::core;
 
-class Repository
-{
-public:
-    Repository(std::string_view repo = "depo"):m_repo{repo}
-    {
-        if (const std::string res{Env::get("DEPO_REPOSITORY_NAME")}; !repo.empty())
-        {
-            m_repo = res;
-        }
-    }
-
-private:
-    std::string m_repo;
-    std::string m_collection;
-};
-
-class Manager
-{
-public:
-    void create(const AbstractEntity* entity) const
-    {
-        auto db{conn.db("depo")};
-        auto coll{db.collection(entityToStr(entity->type()))};
-        coll.insert_one(entity->toBson());
-    }
-    void update(const AbstractEntity* entity)
-    {
-        auto db{conn.db("depo")};
-        auto coll{db.collection(entityToStr(entity->type()))};
-        coll.replace_one(make_document(kvp("_id", entity->id())), entity->toBson());
-
-    }
-    depo::db::Connection conn;
-};
+// class Repository
+// {
+// public:
+//     Repository(std::string_view repo = "depo"):m_repo{repo}
+//     {
+//         if (const std::string res{Env::get("DEPO_REPOSITORY_NAME")}; !repo.empty())
+//         {
+//             m_repo = res;
+//         }
+//     }
+//
+// private:
+//     std::string m_repo;
+//     std::string m_collection;
+// };
+//
+// class Manager
+// {
+// public:
+//     void create(const AbstractEntity* entity) const
+//     {
+//         auto db{conn.db("depo")};
+//         auto coll{db.collection(entityToStr(entity->type()))};
+//         coll.insert_one(entity->toBson());
+//     }
+//     void update(const AbstractEntity* entity)
+//     {
+//         auto db{conn.db("depo")};
+//         auto coll{db.collection(entityToStr(entity->type()))};
+//         coll.replace_one(make_document(kvp("_id", entity->id())), entity->toBson());
+//
+//     }
+//     depo::db::Connection conn;
+// };
 
 int main()
 {
     depo::core::Env::set("DEPO_USER_NAME", "db_user");
     depo::core::Env::set("DEPO_USER_PASSWD", "db_passwd");
-    depo::db::Connection connection;
-    connection.db("depo").collection("usd").drop();
+    depo::db::Connection conn;
 
-    Asset testAsset;
-    testAsset.m_type = EntityType::USD;
-    testAsset.m_name = "Pierwszy Asset";
+    auto db{conn.db("depo")};
+    auto col{db.collection("assets")};
+    auto res{col.find({})};
 
-    Manager m;
-    m.create(&testAsset);
-    using namespace std::chrono_literals;
-    std::this_thread::sleep_for(5s);
-    testAsset.m_name = "drugi asset upfated";
-    m.update(&testAsset);
+    for (const auto& i: res)
+    {
+        bsoncxx::oid s{i.find("_id")->get_oid().value};
+        std::cout << s.to_string() << std::endl;
+        std::cout << bsoncxx::to_json(i)  << std::endl;
+    }
+    AST_USD usd;
+
+
+
+
+    // std::vector<std::string> tags{"sky", "blue", "texture"};
+    // auto pred{
+    //     [](const std::string& val, const std::string& cpm){return val==cpm;}
+    // };
+    // auto res{std::ranges::find_if(tags, [](const auto& x){return x=="fky";})};
+    // if (res != tags.cend())
+    // {
+    //     std::cout << *res << std::endl;
+    // }
+
+    // depo::db::Connection connection;
+    // connection.db("depo").collection("usd").drop();
+    //
+    // Asset testAsset;
+    // testAsset.m_type = EntityType::USD;
+    // testAsset.m_name = "Pierwszy Asset";
+    //
+    // Manager m;
+    // m.create(&testAsset);
+    // using namespace std::chrono_literals;
+    // std::this_thread::sleep_for(5s);
+    // testAsset.m_name = "drugi asset upfated";
+    // m.update(&testAsset);
 
     // depo::db::Connection conn;
     //

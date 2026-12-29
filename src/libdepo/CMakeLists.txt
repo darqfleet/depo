@@ -35,7 +35,8 @@ target_link_libraries(depocore_obj PRIVATE
 
 add_library(depocore SHARED
         include/version.h
-        include/entity.h)
+        include/entity.h
+        include/container.h)
 target_link_libraries(depocore
         depocore_obj
         mongo::bsoncxx_shared
