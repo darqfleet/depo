@@ -8,4 +8,7 @@ namespace depo::util {
     bool isUnreservedAscii(unsigned char c) noexcept;
     std::string percentEncodeReservedAscii(std::string_view value);
     [[nodiscard]] std::string getEnvOrDefault(std::string_view variable, std::string_view defValue);
+    bool hasUpperChars(std::string_view str);
+    void replaceUpperCharsToLower(std::string& str);
+    std::string toLowerCase(std::string_view str);
 } // namespace depo::util
