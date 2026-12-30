@@ -3,20 +3,11 @@
 #include <enums.h>
 #include <unordered_map>
 #include <bsoncxx/builder/basic/document.hpp>
+#include <bsoncxx/builder/stream/document.hpp>
+#include "version.h"
 namespace depo::core
 {
-    std::string entityToStr(const EntityType type)
-    {
-        switch (type)
-        {
-        case EntityType::USD:
-            return "usd";
-        case EntityType::TEXTURE:
-            return "texture";
-        default:
-            return "tmp";
-        }
-    }
+
     class AbstractEntity
     {
     public:
@@ -35,22 +26,23 @@ namespace depo::core
     };
 
 
-    class AST_USD : public AbstractEntity
+    class Entity : public AbstractEntity
     {
 
     public:
-        AST_USD()
+        Entity()
         {
             m_type = EntityType::USD;
         }
 
-        ~AST_USD() = default;
+        ~Entity() = default;
 
         [[nodiscard]] bsoncxx::document::value toBson() const override
         {
             bsoncxx::builder::basic::document doc;
             doc.append(bsoncxx::builder::basic::kvp("_id", bsoncxx::types::b_oid(oid())));
             doc.append(bsoncxx::builder::basic::kvp("name", m_name));
+            doc.append(bsoncxx::builder::concatenate(m_store.toBson()));
             return doc.extract();
 
         }
@@ -61,11 +53,16 @@ namespace depo::core
             doc.append(bsoncxx::builder::basic::kvp("_id", bsoncxx::types::b_oid(oid())));
             return doc.extract();
         }
+
         [[nodiscard]] EntityType type() const override
         {
             return m_type;
         }
+
+        VersionStore<VersionTokenComparator>& versionStore(){return m_store;}
+
         EntityType m_type;
         std::string m_name;
+        VersionStore<VersionTokenComparator> m_store;
     };
 }

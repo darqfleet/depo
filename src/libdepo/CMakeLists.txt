@@ -9,6 +9,8 @@ add_library(depocore_obj OBJECT
         mongodb.cpp
         version.cpp
         entity.cpp
+        example_entity.cpp
+        version_token.cpp
 
 )
 target_include_directories(depocore_obj PUBLIC include)
@@ -36,7 +38,9 @@ target_link_libraries(depocore_obj PRIVATE
 add_library(depocore SHARED
         include/version.h
         include/entity.h
-        include/container.h)
+        include/container.h
+        include/example_entity.h
+        include/version_token.h)
 target_link_libraries(depocore
         depocore_obj
         mongo::bsoncxx_shared
