@@ -1,4 +1,8 @@
+#include <sstream>
+#include <algorithm>
+
 #include "tag.h"
+
 using namespace depo::core;
 
 Tag::Tag(std::initializer_list<std::string> tags) : m_tags{tags}
