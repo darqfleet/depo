@@ -11,7 +11,7 @@ add_library(depocore_obj OBJECT
         entity.cpp
         example_entity.cpp
         version_token.cpp
-        tag.cpp
+        tag_manager.cpp
 
 )
 target_include_directories(depocore_obj PUBLIC include)
@@ -42,7 +42,8 @@ add_library(depocore SHARED
         include/container.h
         include/example_entity.h
         include/version_token.h
-        include/tag.h)
+        include/tag_manager.h
+)
 target_link_libraries(depocore
         depocore_obj
         mongo::bsoncxx_shared

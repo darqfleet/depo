@@ -15,7 +15,7 @@ using namespace depo::core;
 #include <algorithm>
 #include <iostream>
 #include <ranges>
-#include <tag.h>
+#include <tag_manager.h>
 
 
 
@@ -24,18 +24,24 @@ using namespace depo::core;
 int main()
 {
 
-    Tag tags{"asd", "sto", "pisiont", "cyfra", "odyn"};
+    Entity ent;
+    ent.addTag("asd");
+    TagManager tags{"asd", "sto", "pisiont", "cyfra", "odyn"};
     std::vector<std::string> ttgs{"dwa", "try", "czotyry"};
     tags.addTags(ttgs);
 
-    if (std::string target{"czotyry"}; tags.tagExist(target))
+    if (std::string target{"czotyry"}; tags.tagExists(target))
     {
         std::cout << target << " exist" <<std::endl;
     }else
     {
         std::cout << target << " not exist" << std::endl;
     }
-    std::cout << tags.tagsAsString() << std::endl;
+
+
+    TagManager tg_cp{tags};
+
+    std::cout << tg_cp.tagsAsString() << std::endl;
     // std::set<std::string> m_tags{};
     // std::vector<std::string> s{"red", "white", "colour"};
     // m_tags.insert(s.begin(), s.end());
@@ -43,15 +49,20 @@ int main()
     //
     // std::ranges::copy(m_tags, out);
 
-    // using namespace std::chrono;
-    // using namespace std::chrono_literals;
-    // std::chrono::system_clock::time_point asd{std::chrono::sys_days{2026y / December / 30d}  + 14h + 12min + 12s};
-    // depo::core::Env::set("DEPO_USER_NAME", "db_user");
-    // depo::core::Env::set("DEPO_USER_PASSWD", "db_passwd");
-    // depo::db::Connection conn;
+    using namespace std::chrono;
+    using namespace std::chrono_literals;
+    std::chrono::system_clock::time_point asd{std::chrono::sys_days{2026y / December / 30d}  + 14h + 12min + 12s};
+    depo::core::Env::set("DEPO_USER_NAME", "db_user");
+    depo::core::Env::set("DEPO_USER_PASSWD", "db_passwd");
+    depo::db::Connection conn;
     //
-    // auto db{conn.db("depo")};
-    // auto col{db.collection("assets")};
+    auto db{conn.db("depo")};
+    auto col{db.collection("assets")};
+    col.drop();
+
+    Entity ents{depo::example::mkAsset("taggetAsset")};
+
+    col.insert_one(ents.toBson());
     //
     // std::optional<bsoncxx::document::value> target{col.find_one(make_document(kvp("name", "Test asset 1")))};
     // Entity toTest;

@@ -8,6 +8,8 @@ depo::core::Entity depo::example::mkAsset(std::string_view name)
 {
 
     Entity entity;
+    TagManager tags{"texture", "seamless", "wood", "old"};
+    entity.addTags(tags);
     entity.m_name = name;
     entity.versionStore().push(Version{
         1,

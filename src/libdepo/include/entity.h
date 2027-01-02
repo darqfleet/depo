@@ -3,7 +3,8 @@
 #include <enums.h>
 #include <unordered_map>
 #include <bsoncxx/builder/basic/document.hpp>
-#include <bsoncxx/builder/stream/document.hpp>
+
+#include "tag_manager.h"
 #include "version.h"
 namespace depo::core
 {
@@ -26,7 +27,7 @@ namespace depo::core
     };
 
 
-    class Entity : public AbstractEntity
+    class Entity : public AbstractEntity, public TagManager
     {
 
     public:
@@ -35,13 +36,19 @@ namespace depo::core
             m_type = EntityType::USD;
         }
 
-        ~Entity() = default;
+        ~Entity() override = default;
 
         [[nodiscard]] bsoncxx::document::value toBson() const override
         {
             bsoncxx::builder::basic::document doc;
+            bsoncxx::builder::basic::array tags;
+            for (const std::string& tag: tagsData())
+            {
+                tags.append(tag);
+            }
             doc.append(bsoncxx::builder::basic::kvp("_id", bsoncxx::types::b_oid(oid())));
             doc.append(bsoncxx::builder::basic::kvp("name", m_name));
+            doc.append(bsoncxx::builder::basic::kvp("tags", tags));
             doc.append(bsoncxx::builder::concatenate(m_store.toBson()));
             return doc.extract();
 
